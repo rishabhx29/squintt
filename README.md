@@ -2,7 +2,7 @@
 
 **How accurate are your eyes, really?**
 
-**[Play live → playsquint.pages.dev](https://playsquint.pages.dev)**
+**[Play live → squintt.pages.dev](https://squintt.pages.dev)** · **[Live stats → squintt.pages.dev/stats](https://squintt.pages.dev/stats)**
 
 Squint is a zero-friction, mobile-first browser game with **24 one-shot visual intuition micro-games**. No trivia, no login wall, no language barrier — open the link and play in 2 seconds with one thumb.
 
@@ -46,5 +46,5 @@ npm run build
 ### Deploy to Cloudflare Pages
 
 ```bash
-npx wrangler pages deploy dist --project-name=playsquint
+npx wrangler pages deploy dist --project-name=squintt
 ```

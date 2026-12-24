@@ -5,6 +5,7 @@ import { GameRunner } from './components/GameRunner';
 import { AppMode, Header } from './components/Header';
 import { DailyScoreItem, ResultSummary } from './components/ResultSummary';
 import { EyeMood } from './components/SquintEyes';
+import { StatsView } from './components/StatsView';
 import {
   GAME_MAP,
   RoundSpec,
@@ -14,6 +15,7 @@ import {
   getEndlessThreshold,
 } from './games/registry';
 import { GameId, RoundResult } from './games/types';
+import { trackEvent } from './lib/analytics';
 import { getDailyNumber, getUtcDateKey } from './lib/rng';
 import { FriendChallenge, parseChallenge } from './lib/share';
 import { sound } from './lib/sound';
@@ -45,9 +47,19 @@ export default function App() {
     [incomingChallenge, activeDailySeed]
   );
 
+  const [showStats, setShowStats] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.location.pathname === '/stats'
+  );
   const [mode, setMode] = useState<AppMode>('daily');
   const [muted, setMuted] = useState<boolean>(() => loadMuted());
   const [gameBests, setGameBests] = useState<Record<string, number>>(() => loadGameBests());
+
+  // Track initial visit once per page load
+  useEffect(() => {
+    if (!showStats) {
+      trackEvent({ type: 'visit' });
+    }
+  }, [showStats]);
 
   // Sync mute preference with Web Audio engine
   useEffect(() => {
@@ -110,6 +122,7 @@ export default function App() {
     setDailyRevealed(true);
     sound.playScore(res.accuracy);
     setGameBests(updateGameBest(round.gameId, res.accuracy));
+    trackEvent({ type: 'round', mode: 'daily', gameId: round.gameId, accuracy: res.accuracy });
   };
 
   const handleDailyNext = () => {
@@ -131,8 +144,9 @@ export default function App() {
 
     if (dailyIdx + 1 >= dailyRounds.length) {
       setDailyDone(true);
+      const avg = nextScores.reduce((a, b) => a + b.accuracy, 0) / nextScores.length;
+      trackEvent({ type: 'daily_complete', mode: 'daily', accuracy: avg });
       if (!incomingChallenge) {
-        const avg = nextScores.reduce((a, b) => a + b.accuracy, 0) / nextScores.length;
         saveDailyRun({ dateKey: todayKey, scores: nextScores, average: avg });
       }
     } else {
@@ -162,8 +176,11 @@ export default function App() {
     setEndlessFailed(failed);
     sound.playScore(res.accuracy, failed);
     setGameBests(updateGameBest(endlessRound.gameId, res.accuracy));
+    trackEvent({ type: 'round', mode: 'endless', gameId: endlessRound.gameId, accuracy: res.accuracy });
 
-    if (!failed) {
+    if (failed) {
+      trackEvent({ type: 'endless_end', mode: 'endless', streak: endlessRoundIdx });
+    } else {
       const completedStreak = endlessRoundIdx + 1;
       if (completedStreak > endlessBest) {
         setEndlessBest(saveEndlessBest(completedStreak));
@@ -201,6 +218,7 @@ export default function App() {
     setArcadeRevealed(true);
     sound.playScore(res.accuracy);
     setGameBests(updateGameBest(arcadeRound.gameId, res.accuracy));
+    trackEvent({ type: 'round', mode: 'arcade', gameId: arcadeRound.gameId, accuracy: res.accuracy });
   };
 
   const handleArcadeNext = () => {
@@ -234,6 +252,19 @@ export default function App() {
       eyeMood = 'squint';
       eyeIntensity = 0.4;
     }
+  }
+
+  if (showStats) {
+    return (
+      <StatsView
+        onBack={() => {
+          setShowStats(false);
+          if (typeof window !== 'undefined' && window.location.pathname === '/stats') {
+            window.history.pushState({}, '', '/');
+          }
+        }}
+      />
+    );
   }
 
   return (

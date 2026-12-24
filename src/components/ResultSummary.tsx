@@ -1,5 +1,6 @@
 import { Check, Copy, Flame, RotateCcw, Share2, Swords } from 'lucide-react';
 import { useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 import {
   FriendChallenge,
   buildDailyShareText,
@@ -47,9 +48,10 @@ export function ResultSummary(props: ResultSummaryProps) {
   const origin =
     typeof window !== 'undefined' && window.location.origin.startsWith('http')
       ? window.location.origin
-      : 'https://playsquint.pages.dev';
+      : 'https://squintt.pages.dev';
 
   const copyOrShare = async (text: string, key: 'share' | 'link', useNativeShare = false) => {
+    trackEvent({ type: 'share', mode: props.kind });
     try {
       if (useNativeShare && typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({ text });

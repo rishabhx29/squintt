@@ -47,7 +47,7 @@ export function ResultSummary(props: ResultSummaryProps) {
   const origin =
     typeof window !== 'undefined' && window.location.origin.startsWith('http')
       ? window.location.origin
-      : 'https://squint.pages.dev';
+      : 'https://playsquint.pages.dev';
 
   const copyOrShare = async (text: string, key: 'share' | 'link', useNativeShare = false) => {
     try {

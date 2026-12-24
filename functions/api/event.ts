@@ -12,7 +12,7 @@ interface EventPayload {
 }
 
 const ALLOWED_TYPES = new Set(['visit', 'round', 'daily_complete', 'endless_end', 'share']);
-const ALLOWED_MODES = new Set(['daily', 'endless', 'arcade']);
+const ALLOWED_MODES = new Set(['gauntlet', 'daily', 'endless', 'three-lives', 'speed-run', 'arcade']);
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {

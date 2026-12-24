@@ -5,7 +5,9 @@ import {
   GAME_MAP,
   generateDailySeven,
   generateEndlessRound,
+  generateGauntletTen,
   getEndlessThreshold,
+  getGauntletThreshold,
 } from './registry';
 import { areaTwinGame, circleGame, perfectSquareGame, straightLineGame } from './shapeDrawGames';
 import { kernGame, midColorGame, oddTileGame, shadeGame } from './colorOpticalGames';
@@ -94,12 +96,25 @@ describe('24-game registry & Daily 7 determinism (Review Focus #3)', () => {
   });
 
   it('endless threshold tightens and never repeats back-to-back games', () => {
-    expect(getEndlessThreshold(0)).toBe(80);
-    expect(getEndlessThreshold(4)).toBe(86);
-    expect(getEndlessThreshold(20)).toBe(96);
+    expect(getEndlessThreshold(0)).toBe(55);
+    expect(getEndlessThreshold(4)).toBe(71);
+    expect(getEndlessThreshold(30)).toBe(96.5);
 
     const r1 = generateEndlessRound('run-xyz', 0);
     const r2 = generateEndlessRound('run-xyz', 1, r1.gameId);
     expect(r2.gameId).not.toBe(r1.gameId);
+  });
+
+  it('gauntlet 10 picks 10 unique games in randomized order with 50% -> 97% tightening curve', () => {
+    const g1 = generateGauntletTen('seed-one');
+    const g2 = generateGauntletTen('seed-two');
+    expect(g1.length).toBe(10);
+    expect(new Set(g1.map((r) => r.gameId)).size).toBe(10);
+    expect(g1.map((r) => r.gameId)).not.toEqual(g2.map((r) => r.gameId));
+    expect(getGauntletThreshold(0)).toBe(50);
+    expect(getGauntletThreshold(9)).toBe(97);
+    for (let i = 1; i < 10; i++) {
+      expect(getGauntletThreshold(i)).toBeGreaterThan(getGauntletThreshold(i - 1));
+    }
   });
 });
